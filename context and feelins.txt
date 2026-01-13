@@ -1,0 +1,20 @@
+Log 1 : (11/1/2026 22:02)
+
+this is project that i am trying to implement that i knew always existed but never tried it 
+
+that would be  "Inter-service Communication using RESTful APIs."
+ i am excited to try it out and also hope to complete it in few days 
+
+ by the end of this project i hope to learn system designing and interaction between multiple services and synchronous communication along with automation 
+
+
+
+i am learning new thing some ports in our laptop is considered as unsafe and safe 
+like the 5000 and 8000 series are mostly considered safe for api transmissions aand transmission through port are usually blocked by browsers as a security measures 
+
+good thing to know many beginners wont wont even realize it 
+
+The live updation and and displaying live status to user was slighly challenging but in the end it was resolved 
+
+
+http://192.168.1.2:5000

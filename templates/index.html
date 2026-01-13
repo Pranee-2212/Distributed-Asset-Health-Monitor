@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+     <meta charset="UTF-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <title>Digital Asset Command Center</title>
+     <style>
+          body {
+               font-family: 'Segoe UI', Arial, sans-serif;
+               background: #f7f9fa;
+               margin: 0;
+               padding: 0;
+          }
+          .container {
+               max-width: 1100px;
+               margin: 40px auto;
+               background: #fff;
+               border-radius: 12px;
+               box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+               padding: 32px;
+          }
+          h1 {
+               font-size: 2rem;
+               margin-bottom: 24px;
+               display: flex;
+               align-items: center;
+               gap: 10px;
+          }
+          .flex {
+               display: flex;
+               gap: 40px;
+               flex-wrap: wrap;
+          }
+          .register {
+               flex: 1 1 320px;
+               background: #f2f6fc;
+               border-radius: 10px;
+               padding: 24px;
+               min-width: 300px;
+          }
+          .register label {
+               font-weight: 500;
+               margin-bottom: 6px;
+               display: block;
+          }
+          .register input {
+               width: 100%;
+               padding: 10px;
+               margin-bottom: 16px;
+               border: 1px solid #cfd8dc;
+               border-radius: 6px;
+               font-size: 1rem;
+          }
+          .register button {
+               width: 100%;
+               padding: 12px;
+               background: #1976d2;
+               color: #fff;
+               border: none;
+               border-radius: 6px;
+               font-size: 1.1rem;
+               font-weight: 600;
+               cursor: pointer;
+               transition: background 0.2s;
+          }
+          .register button:hover {
+               background: #1565c0;
+          }
+          .message {
+               margin-top: 10px;
+               font-size: 1rem;
+               padding: 8px 12px;
+               border-radius: 6px;
+               display: none;
+          }
+          .message.success {
+               background: #e8f5e9;
+               color: #388e3c;
+               border: 1px solid #388e3c;
+          }
+          .message.error {
+               background: #ffebee;
+               color: #d32f2f;
+               border: 1px solid #d32f2f;
+          }
+          .watchlist {
+               flex: 2 1 500px;
+               min-width: 350px;
+          }
+          table {
+               width: 100%;
+               border-collapse: collapse;
+               margin-top: 8px;
+          }
+          th, td {
+               padding: 10px 8px;
+               text-align: left;
+          }
+          th {
+               background: #e3eafc;
+               font-weight: 600;
+          }
+          tr:nth-child(even) {
+               background: #f7f9fa;
+          }
+          .status-dot {
+               height: 16px;
+               width: 16px;
+               border-radius: 50%;
+               display: inline-block;
+          }
+          .status-dot.green { background: #43a047; }
+          .status-dot.red { background: #e53935; }
+          .status-dot.gray { background: #bdbdbd; }
+          .action-btn {
+               background: none;
+               border: none;
+               cursor: pointer;
+               font-size: 1.2rem;
+               margin-right: 8px;
+          }
+          .toggle-switch {
+               position: relative;
+               display: inline-block;
+               width: 38px;
+               height: 20px;
+          }
+          .toggle-switch input {
+               opacity: 0;
+               width: 0;
+               height: 0;
+          }
+          .slider {
+               position: absolute;
+               cursor: pointer;
+               top: 0; left: 0; right: 0; bottom: 0;
+               background-color: #ccc;
+               border-radius: 20px;
+               transition: .4s;
+          }
+          .toggle-switch input:checked + .slider {
+               background-color: #1976d2;
+          }
+          .slider:before {
+               position: absolute;
+               content: "";
+               height: 16px;
+               width: 16px;
+               left: 2px;
+               bottom: 2px;
+               background-color: white;
+               border-radius: 50%;
+               transition: .4s;
+          }
+          .toggle-switch input:checked + .slider:before {
+               transform: translateX(18px);
+          }
+          @media (max-width: 900px) {
+               .flex { flex-direction: column; gap: 24px; }
+          }
+     </style>
+</head>
+<body>
+     <div class="container">
+          <h1>Digital Asset Command Center <span style="font-size:1.5rem; color:#1976d2;">&#128246;</span></h1>
+          <div class="flex">
+               <div class="register">
+                    <h2>Register New Asset</h2>
+                    <form id="assetForm">
+                         <label for="name">Asset Name</label>
+                         <input type="text" id="name" name="name" required>
+                         <label for="url">Target URL</label>
+                         <input type="url" id="url" name="url" required>
+                         <label for="interval">Check Interval (seconds)</label>
+                         <input type="number" id="interval" name="check_interval" min="1" required>
+                         <button type="submit">&#9728; Add to Watchlist</button>
+                    </form>
+                    <div class="message" id="formMessage"></div>
+               </div>
+               <div class="watchlist">
+                    <h2>Monitoring Watchlist</h2>
+                    <table id="watchlistTable">
+                         <thead>
+                              <tr>
+                                   <th>#ID</th>
+                                   <th>Status</th>
+                                   <th>URL</th>
+                                   <th>Interval</th>
+                                   <th>Actions</th>
+                              </tr>
+                         </thead>
+                         <tbody id="watchlistTableBody">
+                              <!-- Dynamic rows here -->
+                         </tbody>
+                    </table>
+               </div>
+          </div>
+     </div>
+     <script>
+          // Helper to get status color
+          const BASE_URL="http://127.0.0.1:5001"
+          function getStatusDot(status_code) {
+               if (status_code >= 200 && status_code < 300) return '<span class="status-dot green"></span>';
+               if (status_code >= 400 && status_code < 500) return '<span class="status-dot red"></span>';
+               return '<span class="status-dot gray"></span>';
+          }
+
+          // Load watchlist assets
+          async function loadWatchlist() {
+               const tableBody = document.getElementById('watchlistTableBody');
+               tableBody.innerHTML = '';
+               try {
+                   const res = await fetch(`${BASE_URL}/ping_all`, { method: 'GET' });
+                    // ping_all returns status for all assets, but we need asset details
+                    const assetsRes = await fetch(`${BASE_URL}/get_assets_status`, { method: 'GET' }); 
+                    const assets = await assetsRes.json();
+                    assets.forEach(asset => {
+                         tableBody.innerHTML += `
+                              <tr>
+                                   <td>${asset.asset_id}</td>
+                                   <td>${getStatusDot(asset.status)}</td>
+                                   <td><a href="${asset.url}" target="_blank">${asset.url}</a></td>
+                                   <td>${asset.check_interval}</td>
+                                   <td>
+                                        <button class="action-btn" title="Remove" onclick="removeAsset(${asset.asset_id})">&#128465;</button>
+                                        <label class="toggle-switch">
+                                             <input type="checkbox" checked>
+                                             <span class="slider"></span>
+                                        </label>
+                                   </td>
+                              </tr>
+                         `;
+                    });
+               } catch (err) {
+                    tableBody.innerHTML = '<tr><td colspan="5">Failed to load assets.</td></tr>';
+               }
+          }
+
+          // Remove asset
+          async function removeAsset(id) {
+               if (!confirm('Remove this asset?')) return;
+               try {
+                    //use get method to ensure the backend can access the id from the route parameter
+                    const res = await fetch(`${BASE_URL}/remove_asset`, { method: 'POST' ,headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({"asset_id":id})});
+                    const data = await res.json();
+                    if (data.status_code === 200) {
+                         showMessage('Asset removed!', true);
+                         loadWatchlist();
+                    } else {
+                         showMessage('Failed to remove asset.', false);
+                    }
+               } catch {
+                    showMessage('Error removing asset.', false);
+               }
+          }
+
+          // Show message
+          function showMessage(msg, success) {
+               const el = document.getElementById('formMessage');
+               el.textContent = msg;
+               el.className = 'message ' + (success ? 'success' : 'error');
+               el.style.display = 'block';
+               setTimeout(() => { el.style.display = 'none'; }, 3000);
+          }
+
+          // Add asset
+          document.getElementById('assetForm').addEventListener('submit', async function(e) {
+               e.preventDefault();
+               const name = document.getElementById('name').value.trim();
+               const url = document.getElementById('url').value.trim();
+               const interval = parseInt(document.getElementById('interval').value);
+               const payload = { "name":name, "url":url, "check_interval": interval };
+               try {
+                    const res = await fetch(`${BASE_URL}/add_assets`, {
+                         method: 'POST',
+                         headers: { 'Content-Type': 'application/json' },
+                         body: JSON.stringify(payload)
+                    });
+
+                    if (!res.ok) {
+               // This catches the 404 or 500 errors
+                          const errorText = await res.text(); 
+                         console.error("Server returned an error page instead of JSON:", errorText);
+                         throw new Error(`Server responded with status ${res.status}`);
+                    }
+                    const data = await res.json();
+                    if (data.status_code === 200) {
+                         showMessage('Success: Asset added!', true);
+                         loadWatchlist();
+                         document.getElementById('assetForm').reset();
+                    } else {
+                         showMessage('Error: ' + (data.message || 'Invalid input.'), false);
+                    }
+               } catch (e) {
+                    showMessage('Error: Could not add asset.', false);
+               }
+          });
+
+          // Initial load
+          loadWatchlist();
+     </script>
+</body>
+</html>
+</head>
+<body>
+     
+</body>
+</html>
