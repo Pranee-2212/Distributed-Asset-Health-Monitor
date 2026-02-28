@@ -35,10 +35,12 @@ As seen in the project root:
 .
 ├── Logger/                  # Service B: Data Persistence & History
 │   ├── Service_B.py
-│   └── .env                 # DB Credentials for history_db
+│   └── .env 
+|   |__.envexample                # DB Credentials for history_db
 ├── Watch/                   # Service A: Asset Management & Pings
 │   ├── Service_A.py
-│   └── .env                 # DB Credentials for monitor_db
+│   └── .env  
+|   |__.envexample                # DB Credentials for monitor_db
 ├── templates/               # Frontend UI
 │   └── index.html           # Dashboard Interface
 ├── .gitignore               # Excludes venv, __pycache__, and .env
