@@ -1,0 +1,10 @@
+HOST=host_name
+PASSWORD=your password
+USER=username
+
+WATCHER_DB=DBNAME
+
+
+WATCHER_PORT=PORT
+
+
